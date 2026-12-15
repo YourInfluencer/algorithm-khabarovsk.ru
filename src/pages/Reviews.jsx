@@ -1,4 +1,5 @@
 // src/pages/Reviews.jsx
+import PersonalDataConsent, { readConsent } from "../components/PersonalDataConsent.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Seo from "../components/Seo.jsx";
 import "../styles/Reviews.css";
@@ -137,13 +138,14 @@ export default function Reviews({ onLeadSubmit }) {
         phone,
         comment: `ОТЗЫВ:\n${text}`,
         source: "reviews_form",
+        ...readConsent(formEl),
         kind: "review",
         page: "/reviews",
         pageTitle: "Отзывы",
         pageTs: pageTsRef.current,
       });
 
-      setResultReview("Спасибо! Отзыв отправлен ✅ (появится после проверки)");
+      setResultReview("Спасибо! Отзыв отправлен на проверку ✅");
       formEl.reset();
       setHuman(false);
       setCooldown();
@@ -179,6 +181,7 @@ export default function Reviews({ onLeadSubmit }) {
         phone,
         comment: "КОНСУЛЬТАЦИЯ: Перезвонить по заявке с блока под отзывами.",
         source: "reviews_promo",
+        ...readConsent(formEl),
         kind: "consult",
         page: "/reviews",
         pageTitle: "Отзывы — блок «Получить консультацию»",
@@ -199,7 +202,7 @@ export default function Reviews({ onLeadSubmit }) {
     <>
     <Seo
         title="Отзывы"
-        description="Отзывы клиентов о ремонте и настройке техники в Хабаровске. Можно оставить отзыв — публикуем после проверки."
+        description="Отзывы клиентов о ремонте и настройке техники в Хабаровске. Можно оставить отзыв для проверки."
         path="/reviews"
       />
     <section className="section">
@@ -208,7 +211,7 @@ export default function Reviews({ onLeadSubmit }) {
       <div className="wrap">
         <h1 className="pageTitle">Отзывы</h1>
         <p className="muted">
-          Спасибо вам за доверие. Отзыв появляется после проверки (чтобы не было спама).
+          Спасибо вам за доверие. Отзывы проходят проверку перед возможной публикацией без персональных данных.
         </p>
 
         <div className="reviewsGrid">
@@ -233,7 +236,7 @@ export default function Reviews({ onLeadSubmit }) {
           <div className="card reviewFormCard">
             <div className="cardTitle">Оставьте отзыв</div>
             <p className="muted" style={{ marginTop: 0 }}>
-              Имя и телефон нужны для проверки. На странице телефон не публикуется.
+              Имя и телефон нужны для проверки. Не указывайте персональные данные в тексте отзыва. Публикация возможна только без персональных данных.
             </p>
 
             <form
@@ -273,6 +276,7 @@ export default function Reviews({ onLeadSubmit }) {
                 {sendingReview ? "Отправляем..." : "Отправить отзыв"}
               </button>
 
+              <PersonalDataConsent />
               {resultReview && <div className="sentOk">{resultReview}</div>}
             </form>
           </div>
@@ -301,6 +305,7 @@ export default function Reviews({ onLeadSubmit }) {
             <button className="btn btnPrimary" type="submit" disabled={sendingPromo}>
               {sendingPromo ? "Отправляем..." : "Получить консультацию"}
             </button>
+            <PersonalDataConsent />
           </form>
 
           <div className="reviewsPromoBottomText">Перезвоним быстро</div>

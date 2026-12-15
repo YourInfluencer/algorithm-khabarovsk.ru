@@ -1,4 +1,5 @@
 // src/pages/Prices.jsx
+import PersonalDataConsent, { readConsent } from "../components/PersonalDataConsent.jsx";
 import { useMemo, useState } from "react";
 import Seo from "../components/Seo.jsx";
 import "../styles/Prices.css";
@@ -23,6 +24,7 @@ export default function Prices() {
       phone: String(fd.get("phone") || "").trim(),
       comment: String(fd.get("comment") || "").trim(),
       source: "prices_form",
+      ...readConsent(formEl),
       page: "/prices",
       pageTitle: "Цены",
     };
@@ -243,6 +245,7 @@ export default function Prices() {
                   {sending ? "Отправляем..." : "Отправить"}
                 </button>
 
+                <PersonalDataConsent />
                 {resultText && <div className="sentOk">{resultText}</div>}
               </form>
             </div>

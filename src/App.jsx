@@ -1,4 +1,5 @@
 // src/App.jsx
+import PersonalDataConsent, { readConsent } from "./components/PersonalDataConsent.jsx";
 import { useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { SITE as CFG } from "./config/site.config.js";
@@ -143,6 +144,7 @@ export default function App() {
         phone: form.phone,
         comment: "",
         source: "contacts_modal",
+        ...readConsent(e.currentTarget),
       });
 
       const msg = data?.id ? `Заявка отправлена ✅ №${data.id}` : "Заявка отправлена ✅";
@@ -256,6 +258,7 @@ export default function App() {
                 {sending ? "Отправляем..." : "Отправить"}
               </button>
 
+              <PersonalDataConsent />
               {sentText && <div className="sentOk">{sentText}</div>}
             </form>
           </div>

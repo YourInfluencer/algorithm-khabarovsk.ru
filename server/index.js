@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import { appendFile } from "node:fs/promises";
 
+const CONSENT_VERSION = "2026-12-15-v1";
+
 const app = express();
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
@@ -75,7 +77,7 @@ async function sendToVk(text) {
 
 async function saveLeadToFile(lead) {
   const leadsFile = new URL("../leads.jsonl", import.meta.url);
-  await appendFile(leadsFile, JSON.stringify(lead, null, 0) + "\n", "utf8");
+  await appendFile(leadsFile, JSON.stringify(lead, null, 0) + "\n", { encoding: "utf8", mode: 0o600 });
 }
 
 // ID: DDMMYYHHmm по Хабаровску (UTC+10)
@@ -123,6 +125,9 @@ function cleanStr(v, maxLen) {
 
 app.post("/api/lead", async (req, res) => {
   try {
+    if (req.body?.consentAccepted !== true || req.body?.consentVersion !== CONSENT_VERSION) {
+      return res.status(400).json({ ok: false, error: "CONSENT_REQUIRED" });
+    }
     const ip = getIp(req);
     const now = Date.now();
 
@@ -170,6 +175,9 @@ app.post("/api/lead", async (req, res) => {
     const leadData = {
       id: leadId,
       createdAt: new Date().toISOString(),
+      consentAccepted: true,
+      consentVersion: CONSENT_VERSION,
+      consentReceivedAt: new Date(now).toISOString(),
       createdAtVladivostok: leadId,
       ip,
       source: sourceRu,
